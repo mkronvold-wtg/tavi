@@ -26,15 +26,9 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
 
-  // Cast needed: Fastify 5.x plugin generics disagree with Nest's Fastify
-  // adapter register signature for @fastify/cookie. TS 6 rejects the direct
-  // conversion, so go through unknown.
-  await app.register(
-    cookie as unknown as Parameters<NestFastifyApplication['register']>[0],
-    {
-      secret: process.env.COOKIE_SECRET ?? 'tavi-local-dev-secret',
-    },
-  );
+  await app.register(cookie, {
+    secret: process.env.COOKIE_SECRET ?? 'tavi-local-dev-secret',
+  });
   app.enableCors({
     credentials: true,
     origin: process.env.CORS_ORIGIN?.split(',') ?? ['http://localhost:5173'],
