@@ -1,13 +1,8 @@
 name: Update behind pull requests
 
+# No pull_request_target trigger: GitHub blocks it on public repositories by
+# default. The hourly schedule (or a manual dispatch) picks up behind PRs.
 on:
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - ready_for_review
-      - labeled
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -31,7 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
       INPUT_PR_NUMBER: ${{ inputs.pull_request }}
     steps:
       - name: Update eligible branches
@@ -39,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          pr_number="${INPUT_PR_NUMBER:-${EVENT_PR_NUMBER:-}}"
+          pr_number="${INPUT_PR_NUMBER:-}"
           if [[ -n "${pr_number}" ]]; then
             pull_requests="$(gh pr view "${pr_number}" --repo "${GITHUB_REPOSITORY}" \
               --json number,headRefOid,mergeStateStatus,author,labels | jq -s '.')"
