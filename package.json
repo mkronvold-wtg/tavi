@@ -20,7 +20,7 @@
       "js-yaml@3.15.0": "3.15.2",
       "js-yaml@4.3.0": "4.3.2",
       "mysql2": "3.22.0",
-      "@nestjs/platform-fastify>fastify": "5.12.5",
+      "@nestjs/platform-fastify>fastify": "5.12.8",
       "postcss": "8.5.26",
       "tar@7.5.16": "7.5.19",
       "typescript": "~6.0.2",
