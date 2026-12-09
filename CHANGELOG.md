@@ -10,6 +10,7 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+- Added readiness and liveness probes to the Kubernetes web deployments, and require SCRAM-SHA-256 authentication for the in-cluster PostgreSQL StatefulSet.
 - Fixed scheduled release recovery incorrectly skipping valid release commits under `pipefail`, and pin recovered tags to the original default-branch integration commit.
 
 ## 0.9.26 - 2026-09-25 - sha-0404e2b

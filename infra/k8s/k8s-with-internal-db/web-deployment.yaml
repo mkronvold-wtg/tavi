@@ -63,6 +63,18 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 4173
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 4173
+            initialDelaySeconds: 15
+            periodSeconds: 20
       volumes:
         - name: tmp
           emptyDir: {}

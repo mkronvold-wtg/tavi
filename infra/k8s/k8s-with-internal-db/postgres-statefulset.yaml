@@ -77,8 +77,11 @@ spec:
                   key: POSTGRES_PASSWORD
             - name: POSTGRESQL_VOLUME_DIR
               value: /bitnami/postgresql
-            # Prefer SCRAM; BSI defaults to md5 and warns.
+            # Prefer SCRAM; BSI defaults to md5 and warns. Store passwords as
+            # SCRAM and require SCRAM in pg_hba so md5 logins are refused.
             - name: POSTGRESQL_PASSWORD_ENCRYPTION
+              value: scram-sha-256
+            - name: POSTGRESQL_AUTH_METHOD
               value: scram-sha-256
           volumeMounts:
             - name: postgres-data
