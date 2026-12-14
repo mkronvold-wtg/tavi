@@ -24,7 +24,7 @@ spec:
         - name: regcred
       containers:
         - name: web
-          image: repo.ops.e2open.com/dcops-docker-repo/tavi-web:v0.9.27@sha256:7df65aba3fd53435e549c8f5dea55edaa1f02bb25433645ce39bc0711d3ed62d
+          image: repo.ops.e2open.com/dcops-docker-repo/tavi-web:v0.9.28@sha256:3abf1861119b81899f5541b9c334ae539a12c8ff891604a9010341604cbb32cd
           imagePullPolicy: IfNotPresent
           securityContext:
             seccompProfile:
