@@ -10,6 +10,7 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+- Fixed `Cut weekly release` silently skipping every scheduled run since October: removed the exact 08:00 Central gate that GitHub's delayed cron starts never hit.
 - Added readiness and liveness probes to the Kubernetes web deployments, and require SCRAM-SHA-256 authentication for the in-cluster PostgreSQL StatefulSet.
 - Fixed scheduled release recovery incorrectly skipping valid release commits under `pipefail`, and pin recovered tags to the original default-branch integration commit.
 
