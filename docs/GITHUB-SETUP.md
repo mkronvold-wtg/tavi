@@ -10,6 +10,7 @@ This page lists repository settings that support Tavi's lifecycle automation.
 4. Enable Dependabot version updates from `.github/dependabot.yml`.
 5. Enable code scanning so Trivy SARIF findings appear under GitHub Security.
 6. Enable auto-merge for the repository if supported Dependabot PRs should merge automatically after required checks pass.
+7. Create and install the release GitHub App and add its secrets (see [Release GitHub App](#release-github-app)), so bot-opened release, pin and BSI PRs run their required checks.
 
 ## Workflow permissions
 
@@ -38,7 +39,7 @@ The Trivy scanning workflow uses:
 - `packages: read`
 - `security-events: write`
 
-The Dependabot auto-merge workflow uses `pull_request_target` and does not check out PR code. It needs:
+The Dependabot auto-merge workflow uses `pull_request` (GitHub blocks `pull_request_target` on public repositories by default) and does not check out PR code. It needs:
 
 - `contents: write`
 - `pull-requests: write`
@@ -94,6 +95,31 @@ Set the same names as **Dependabot secrets** as well
 `ARTIFACTORY_USERNAME` + `ARTIFACTORY_RW_TOKEN` on `sv4.art` only.
 
 Rotate tokens in GitHub only; workflows pick up the new values on the next run.
+
+## Release GitHub App
+
+Events caused by `GITHUB_TOKEN` never start workflows, so PRs that workflows
+open with it never run their required checks. The release cut, release-pin,
+BSI refresh and update-behind workflows instead mint a token from a GitHub App.
+See [CI: bot pull requests](./CI.md#bot-pull-requests-and-the-release-github-app).
+
+1. Create a GitHub App owned by the repository owner (no webhook needed) with
+   these **repository permissions**:
+   - Contents: read and write
+   - Pull requests: read and write
+   - Workflows: read and write
+2. Install it on **only** `mkronvold-wtg/tavi`.
+3. Generate a private key, then add repository secrets:
+
+   | Secret | Value |
+   | ------ | ----- |
+   | `RELEASE_APP_ID` | The App ID from the App's settings page |
+   | `RELEASE_APP_PRIVATE_KEY` | The full contents of the downloaded `.pem` key |
+
+4. Under **Settings → Actions → General**, set *Approval for running fork pull
+   request workflows from contributors* to **Require approval for first-time
+   contributors**. Stricter settings can leave the App's PRs at
+   `action_required`.
 
 ## `tavi-dev` candidate deploy secrets
 
