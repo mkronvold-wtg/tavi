@@ -10,6 +10,8 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+## 0.9.28 - 2026-12-14
+
 - Bot-opened release, release-pin and BSI PRs (and `update-branch` refreshes) now trigger their required checks: the workflows use a GitHub App token (`RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY`) instead of `GITHUB_TOKEN`.
 - Fixed release tags never publishing images: `Tag release` now dispatches `Publish container images` for the new tag, and the publish/deploy jobs accept `workflow_dispatch` as well as `push`.
 
