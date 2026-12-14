@@ -25,6 +25,8 @@ concurrency:
 
 permissions:
   contents: write
+  # Needed to dispatch Publish for the new tag (see the last step).
+  actions: write
 
 jobs:
   tag-release:
@@ -143,3 +145,16 @@ jobs:
             --title "Tavi ${VERSION}" \
             --notes-file "$notes_file" \
             --target "$TARGET_SHA"
+
+      # A tag pushed with GITHUB_TOKEN never fires `push` workflows, so the
+      # `on.push.tags` trigger in publish-images.yml does not run for tags made
+      # here. workflow_dispatch is exempt from that rule, so start it directly.
+      - name: Publish images for the new tag
+        if: steps.detect.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.detect.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish-images.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          echo "Dispatched Publish container images for ${TAG}."

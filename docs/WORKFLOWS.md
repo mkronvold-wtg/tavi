@@ -155,8 +155,8 @@ checks.
 ### Tag release
 
 `tag-release.yml` — on `main` when a `Release x.y.z` commit lands. Creates the
-annotated `v*` tag and GitHub Release notes from the changelog. The tag push
-re-enters **Publish**.
+annotated `v*` tag and GitHub Release notes from the changelog, then dispatches
+**Publish** for the tag (a `GITHUB_TOKEN` tag push would not trigger it).
 
 ### Auto-merge dependency updates
 

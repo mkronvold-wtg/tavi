@@ -10,6 +10,8 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+- Fixed release tags never publishing images: `Tag release` now dispatches `Publish container images` for the new tag, and the publish/deploy jobs accept `workflow_dispatch` as well as `push`.
+
 ## 0.9.27 - 2026-12-13 - sha-0039629
 
 - Fixed `Cut weekly release` silently skipping every scheduled run since October: removed the exact 08:00 Central gate that GitHub's delayed cron starts never hit.
