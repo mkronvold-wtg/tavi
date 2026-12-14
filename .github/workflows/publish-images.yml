@@ -508,10 +508,18 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - name: Check out default branch
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Normalize GHCR owner
         id: vars
@@ -561,6 +569,9 @@ jobs:
       - name: Create release-pin pull request
         uses: peter-evans/create-pull-request@v8
         with:
+          # App token so the pin PR starts its required checks. Auto-merge
+          # stays off: pin PRs are a deliberate review step.
+          token: ${{ steps.app-token.outputs.token }}
           branch: automation/release-pins-${{ github.ref_name }}
           commit-message: "chore(release): pin ${{ github.ref_name }} image digests"
           delete-branch: true

@@ -34,10 +34,20 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     steps:
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      # Checkout persists the App token, so the release branch push below
+      # triggers workflows (a GITHUB_TOKEN push would not).
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Inspect release candidacy
         id: inspect
@@ -65,7 +75,7 @@ jobs:
         id: existing
         if: steps.inspect.outputs.skipped != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BRANCH: ${{ steps.inspect.outputs.branch }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REPOSITORY: ${{ github.repository }}
@@ -115,13 +125,13 @@ jobs:
         env:
           BUMP: ${{ steps.inspect.outputs.bump }}
           BRANCH: ${{ steps.inspect.outputs.branch }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "tavi-release-bot[bot]"
+          git config user.email "369121022+tavi-release-bot[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           node scripts/cut-release.mjs --apply --bump "$BUMP" | tee apply.json
           {
@@ -163,7 +173,7 @@ jobs:
         id: pr
         if: steps.inspect.outputs.skipped != 'true' && steps.existing.outputs.exists != 'true' && steps.apply.outputs.existing != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.apply.outputs.next_version }}
           BRANCH: ${{ steps.apply.outputs.branch }}
           BUMP: ${{ steps.apply.outputs.bump }}

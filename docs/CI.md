@@ -186,24 +186,52 @@ When the weekly cut reports an existing release branch or release PR:
    branch after recording why; then run a new cut from the current default
    branch. Do not use this path to bypass security remediation.
 
+### Bot pull requests and the release GitHub App
+
+GitHub does not start workflows for events caused by `GITHUB_TOKEN` (pushes,
+opened PRs, `update-branch` commits); this prevents workflow recursion. A bot PR
+opened with `GITHUB_TOKEN` therefore never runs its required checks, and its
+auto-merge never completes without someone reopening the PR or approving runs.
+
+To avoid that, the bot PR workflows mint a short-lived token from a GitHub App
+(`actions/create-github-app-token`) and use it for checkout, pushes, `gh` and
+`peter-evans/create-pull-request`:
+
+| Workflow | Job | Uses the App token for |
+| -------- | --- | ---------------------- |
+| `Cut weekly release` | `cut-release` | `release/v*` branch push, release PR, auto-merge |
+| `Publish container images` | `create-release-pin-pull-request` | release-pin PR (auto-merge stays off) |
+| `Refresh BSI images` | `resolve-latest` | BSI candidate branch and PR |
+| `Update behind pull requests` | `update` | `update-branch` commits, so checks re-run |
+
+Required repository secrets (see [GitHub setup](./GITHUB-SETUP.md#release-github-app)):
+
+| Secret | Purpose |
+| ------ | ------- |
+| `RELEASE_APP_ID` | The App's ID |
+| `RELEASE_APP_PRIVATE_KEY` | A private key generated for the App (PEM) |
+
+The App needs repository permissions **Contents: read/write**, **Pull requests:
+read/write** and **Workflows: read/write**, and is installed only on
+`mkronvold-wtg/tavi`.
+
+`Tag release` intentionally keeps `GITHUB_TOKEN`: it pushes the tag and then
+dispatches `Publish container images` for that tag explicitly
+(`workflow_dispatch` is exempt from the rule above), so tagging does not depend
+on the App.
+
 ### Auto-merge and the `Tag release` push trigger
 
-GitHub's native auto-merge always completes the merge as `github-actions[bot]`
-using the repository's `GITHUB_TOKEN`. By design, GitHub Actions never fires
-`push`-triggered workflows for commits pushed that way (it prevents workflow
-recursion), so a release PR that lands via auto-merge (or via the
-`Update behind pull requests` bot flow) does **not** trigger `Tag release`
-even though the merge commit changes `package.json`/`CHANGELOG.md`. A human
-merging the same PR through the UI or `gh pr merge` (without `--auto`) does
-not hit this restriction.
+Native auto-merge completes the merge as the actor that enabled it. Because the
+release PR's auto-merge is enabled with the App token, the merge is attributed
+to the App and its push to `main` triggers `Tag release` and `Publish` normally.
 
-`Tag release` therefore also runs on a 15-minute `schedule` as a self-healing
-safety net, in addition to `push`. Its detection logic is idempotent (it exits
-early if the tag already exists), so the scheduled runs are a no-op except
-when a release landed without a working `push` trigger. If a weekly release
-still doesn't get tagged within ~15 minutes of the release PR merging, check
-`gh run list --workflow tag-release.yml` for the scheduled run's outcome
-before assuming the release is stuck.
+`Tag release` also runs on a 15-minute `schedule` as a safety net (for example
+for a merge completed via a `GITHUB_TOKEN` path). Its detection logic is
+idempotent (it exits early if the tag already exists), so scheduled runs are a
+no-op except when a release landed without a working `push` trigger. If a
+release still isn't tagged within ~15 minutes of the release PR merging, check
+`gh run list --workflow tag-release.yml` before assuming it is stuck.
 
 ## Image evidence and version promotion
 
