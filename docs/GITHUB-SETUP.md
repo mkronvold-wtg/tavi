@@ -117,9 +117,11 @@ See [CI: bot pull requests](./CI.md#bot-pull-requests-and-the-release-github-app
    | `RELEASE_APP_PRIVATE_KEY` | The full contents of the downloaded `.pem` key |
 
 4. Under **Settings → Actions → General**, set *Approval for running fork pull
-   request workflows from contributors* to **Require approval for first-time
-   contributors**. Stricter settings can leave the App's PRs at
-   `action_required`.
+   request workflows from contributors* to **Require approval for all external
+   contributors**. This only gates pull requests from forks; the App opens its
+   PRs from branches in this repository, so their workflows start without
+   approval. If an App PR ever shows `action_required`, check this setting
+   first.
 
 ## `tavi-dev` candidate deploy secrets
 
