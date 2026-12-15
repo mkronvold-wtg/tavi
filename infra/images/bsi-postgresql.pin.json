@@ -5,7 +5,7 @@
   "source_image": "sv4.art.e2open.com/bitnami-docker-secure/containers/debian-12/postgresql",
   "pull_image": "repo.ops.e2open.com/bitnami-docker-secure/containers/debian-12/postgresql",
   "candidate_tag": "latest",
-  "digest": "sha256:eeb7a9f95710859e486916b460825297ac0a39f4a03f3cbe9dd8f661943f9e9e",
+  "digest": "sha256:9d3e5e1011d2ee95e417711614c5be4e25de3c53ace09103e91c64361a827dcf",
   "app_version": "18.7.0",
   "run_as_user": 1001,
   "run_as_group": 1001,
