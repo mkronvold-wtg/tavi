@@ -28,7 +28,7 @@ spec:
         - name: postgres
           # Internal/BSI lane: Bitnami Secure Image from Artifactory (pull via repo.ops).
           # Source of truth: infra/images/bsi-postgresql.pin.json (sync with scripts/sync-bsi-pins.mjs).
-          image: repo.ops.e2open.com/bitnami-docker-secure/containers/debian-12/postgresql@sha256:eeb7a9f95710859e486916b460825297ac0a39f4a03f3cbe9dd8f661943f9e9e
+          image: repo.ops.e2open.com/bitnami-docker-secure/containers/debian-12/postgresql@sha256:9d3e5e1011d2ee95e417711614c5be4e25de3c53ace09103e91c64361a827dcf
           imagePullPolicy: IfNotPresent
           securityContext:
             seccompProfile:
