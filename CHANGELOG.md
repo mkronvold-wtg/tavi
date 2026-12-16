@@ -10,6 +10,8 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+- Add short-term Trivy exceptions for unfixed Debian 13 CVE-2026-91094 (dpkg) and CVE-2026-119586 (libsqlite3-0) from the node base image; both expire 2026-12-30 and need re-approval.
+
 ## 0.9.28 - 2026-12-14 - sha-6a3a8b7
 
 - Bot-opened release, release-pin and BSI PRs (and `update-branch` refreshes) now trigger their required checks: the workflows use a GitHub App token (`RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY`) instead of `GITHUB_TOKEN`.

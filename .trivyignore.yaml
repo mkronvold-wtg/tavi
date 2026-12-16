@@ -32,6 +32,12 @@ vulnerabilities:
   - id: CVE-2026-16742
     statement: "Owner: platform. Debian 13 systemd libraries libsystemd0/libudev1 257.13-1~deb13u1 inherited from node:26-trixie-slim have no fixed version; systemd does not run in these containers. Review the base-image digest."
     expired_at: 2027-02-28
+  - id: CVE-2026-91094
+    statement: "Owner: platform. Short-term exception, re-approve by expiry. Debian 13 dpkg 1.22.22 inherited from node:26-trixie-slim in API, web, and worker; Trivy reports no fixed version. The flaw needs dpkg-source to unpack an untrusted quilt source package, which never happens in these runtime images. Compensating controls: digest-pinned base image, security upgrades during image build, and non-root runtime user. Remove when Debian publishes a fixed dpkg."
+    expired_at: 2026-12-30
+  - id: CVE-2026-119586
+    statement: "Owner: platform. Short-term exception, re-approve by expiry. libsqlite3-0 3.46.1-7+deb13u2 inherited from node:26-trixie-slim in API, web, and worker; Trivy reports no fixed version. The flaw is in the sqlite3 CLI .recover command, which is not installed or used in these images. Safe removal is blocked because essential util-linux pre-depends on liblastlog2-2, which depends on libsqlite3-0. Remove when Debian publishes a fixed package."
+    expired_at: 2026-12-30
   - id: CVE-2026-16732
     statement: "Owner: platform. Only fix is Fastify 6.0.0-alpha.0; NestJS 11 (`@nestjs/platform-fastify` ^11.1.29, fastify pinned 5.12.0 in apps/api/package.json) does not support it. Remove when NestJS supports a fixed Fastify 5.x or we can take Fastify 6."
     expired_at: 2027-02-28
