@@ -10,7 +10,7 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
-## 0.9.29 - 2026-12-18
+## 0.9.29 - 2026-12-18 - sha-b5874d3
 
 - Clear 17 Dependabot alerts in indirect dependencies by raising pnpm overrides: brace-expansion 1.1.22/2.1.8, fast-uri 4.2.4, mysql2 3.27.0, glob 14.0.9 and minimatch 11.0.13. Fastify moves to 5.12.9 in the api and in the Nest Fastify override so only one copy is installed.
 - Add short-term Trivy exceptions for unfixed Debian 13 CVE-2026-91094 (dpkg) and CVE-2026-119586 (libsqlite3-0) from the node base image; both expire 2026-12-30 and need re-approval.
