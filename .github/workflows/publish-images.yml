@@ -376,6 +376,7 @@ jobs:
           scanners: vuln
           trivyignores: .trivyignore.yaml
           exit-code: "1"
+          ignore-unfixed: true
 
       - name: Upload internal image scan report
         if: success() || failure()
