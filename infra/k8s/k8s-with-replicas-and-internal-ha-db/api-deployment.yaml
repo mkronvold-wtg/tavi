@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: migrate
-          image: repo.ops.e2open.com/dcops-docker-repo/tavi-api:v0.9.28@sha256:e5a18392771a5c723e9718a9496e57514bcf74a7f629c252e9744aabd0799513
+          image: repo.ops.e2open.com/dcops-docker-repo/tavi-api:v0.9.29@sha256:1248c6ed8e31072242c855aec35f621e72a7feae9acc29f238856375786ba8e9
           imagePullPolicy: IfNotPresent
           securityContext:
             seccompProfile:
@@ -78,7 +78,7 @@ spec:
         - name: regcred
       containers:
         - name: api
-          image: repo.ops.e2open.com/dcops-docker-repo/tavi-api:v0.9.28@sha256:e5a18392771a5c723e9718a9496e57514bcf74a7f629c252e9744aabd0799513
+          image: repo.ops.e2open.com/dcops-docker-repo/tavi-api:v0.9.29@sha256:1248c6ed8e31072242c855aec35f621e72a7feae9acc29f238856375786ba8e9
           imagePullPolicy: IfNotPresent
           securityContext:
             seccompProfile:

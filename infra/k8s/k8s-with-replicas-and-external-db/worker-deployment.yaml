@@ -28,7 +28,7 @@ spec:
         - name: regcred
       containers:
         - name: worker
-          image: repo.ops.e2open.com/dcops-docker-repo/tavi-worker:v0.9.28@sha256:ac7f82c152df4e709fa6ba41712153e4f34492508533cd275d1595de96788d9b
+          image: repo.ops.e2open.com/dcops-docker-repo/tavi-worker:v0.9.29@sha256:c52558c2125f0ffc3d398b3cc0d1d9376419d96ce54b33df8ba03fca6516d596
           imagePullPolicy: IfNotPresent
           securityContext:
             seccompProfile:
