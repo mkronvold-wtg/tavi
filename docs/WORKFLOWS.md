@@ -50,7 +50,7 @@ flowchart TB
     P2[Publish: validate]
     GH[Build + push public GHCR]
     AF[Rebuild + push private Artifactory]
-    AFT[Fail-closed Trivy HIGH/CRITICAL]
+    AFT[Trivy gate for fixable HIGH/CRITICAL]
     DEV[Deploy sha-* candidates to tavi-dev]
     S2[Scan: Trivy + code scanning]
     MAIN --> P2 --> GH
@@ -109,7 +109,7 @@ Each workflow file is under [`.github/workflows/`](../.github/workflows/).
 | When | What happens |
 | ---- | ------------ |
 | Pull request | Detect container-relevant paths. Required checks still appear: skip with a green placeholder, or lint/typecheck/test and build images **without** pushing. |
-| Push to `main` | Same validation, then **two publishes**: GHCR (`latest`, branch, `sha-*`) on GitHub-hosted runners, and Artifactory on `docker-wtg`. Each internal digest is scanned fail-closed for High/Critical vulns (`exit-code: 1`, `.trivyignore.yaml`). After all three internal images pass that gate, deploy `sha-<shortsha>` to `tavi-dev`. |
+| Push to `main` | Same validation, then **two publishes**: GHCR (`latest`, branch, `sha-*`) on GitHub-hosted runners, and Artifactory on `docker-wtg`. Each internal digest is scanned for fixable High/Critical vulnerabilities (`exit-code: 1`, `ignore-unfixed: true`, `.trivyignore.yaml`). After all three internal images pass that gate, deploy `sha-<shortsha>` to `tavi-dev`. |
 | `v*` tag | Same dual publish with version tags, then open the release-pin PR (Compose → GHCR digests, k8s → `repo.ops` digests). |
 
 Jobs, in order: detect changes → validate workspace → build/publish public →
@@ -122,17 +122,19 @@ create release-pin PR.
 
 - **PR / `main`:** detect changes; scan locally built api/web/worker images;
   scan the repo filesystem (misconfig + secrets); upload all SARIF categories
-  together; fail on High/Critical unless listed in `.trivyignore.yaml`.
+  together; fail on fixable High/Critical findings unless listed in
+  `.trivyignore.yaml`. SARIF still includes unfixed findings unless already
+  excepted.
 - **After a successful Refresh:** scan published GHCR `:latest` (public
-  candidates only; does not deploy).
+  candidates only; does not deploy). The same enforcement and SARIF policy applies.
 
 ### Refresh container images
 
 `refresh-images.yml` — Mondays 08:17 UTC or manual. Rebuilds from current
 `main` with a no-cache pull of base images. Publishes `latest` + `refresh-*` to
 **both** GHCR and Artifactory. Attaches SBOM/provenance. GHCR refresh scans
-are informational; internal Artifactory refreshes fail closed on High/Critical
-findings, matching internal publish. **Does not deploy.**
+are informational; internal Artifactory refreshes block unexcepted fixable
+High/Critical findings, matching internal publish. **Does not deploy.**
 
 ### Refresh BSI images
 

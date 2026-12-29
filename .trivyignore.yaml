@@ -1,6 +1,6 @@
-# Approved Trivy exceptions. Every entry includes an owner in its statement and
-# an expiration date. Dependabot tracks the pinned base-image digest; remove
-# these entries as soon as an upstream fixed package is available.
+# Approved Trivy exceptions. Unfixed findings do not block; new exceptions are
+# only needed for fixable findings. Each entry needs an owner in its statement
+# and an expiration date. Prefer applying the fix over extending an exception.
 vulnerabilities:
   - id: CVE-2026-76642
     statement: "Owner: platform. Trivy reports no fixed version for Debian 13 util-linux packages bsdutils/libblkid1/liblastlog2-2/libmount1/libsmartcols1/libuuid1/login/mount/util-linux (2.41.5-0+deb13u1) inherited from the pinned node:26-trixie-slim digest after apt-get upgrade. Compensating controls: digest-pinned base image, security upgrades during image build, and non-root runtime user. Review Debian and the base image weekly; remove when a fixed package is published."
