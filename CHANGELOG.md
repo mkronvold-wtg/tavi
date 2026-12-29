@@ -10,7 +10,7 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
-## 0.9.30 - 2026-12-29
+## 0.9.30 - 2026-12-29 - sha-4bc8717
 
 - chore(bsi): refresh postgresql candidate
 - chore(deps-dev): bump ts-loader from 9.6.2 to 10.0.0
