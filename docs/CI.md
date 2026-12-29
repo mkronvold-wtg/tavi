@@ -12,9 +12,9 @@ sequence, [`LCM.md`](./LCM.md) for promotion and rollback, and
 
 | Workflow                        | When it runs                                               | What it does                                                                                                                                                                                                                                           |
 | ------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Publish container images`      | Every PR, `main`, `v*` tags, or manual dispatch            | Detects container-relevant PR changes; validates and builds API/web/worker images only when needed, publishing public GHCR images and internal Artifactory images from the trusted `docker-wtg` runner outside PRs. After each internal digest is pushed, a fail-closed High/Critical Trivy scan must pass before `deploy-tavi-dev`. A `v*` tag also opens a release-pin PR. |
+| `Publish container images`      | Every PR, `main`, `v*` tags, or manual dispatch            | Detects container-relevant PR changes; validates and builds API/web/worker images only when needed, publishing public GHCR images and internal Artifactory images from the trusted `docker-wtg` runner outside PRs. After each internal digest is pushed, Trivy blocks unexcepted fixable High/Critical findings before `deploy-tavi-dev`. A `v*` tag also opens a release-pin PR. |
 | `Scan container images`         | Every PR, `main`, manual dispatch, or a successful refresh | Detects container-relevant PR changes; scans applicable API, web, and worker images with Trivy and uploads High/Critical SARIF findings to GitHub code scanning.                                                                                       |
-| `Refresh container images`      | Mondays at 08:17 UTC or manual dispatch                    | Re-validates, tests, rebuilds, attests, and scans candidate `latest` and timestamped refresh images. Public GHCR refresh scans are informational (`exit-code: 0`); internal Artifactory refreshes from `docker-wtg` use the same fail-closed High/Critical gate as internal publish. It does not deploy them. |
+| `Refresh container images`      | Mondays at 08:17 UTC or manual dispatch                    | Re-validates, tests, rebuilds, attests, and scans candidate `latest` and timestamped refresh images. Public GHCR refresh scans are informational (`exit-code: 0`); internal Artifactory refreshes from `docker-wtg` use the same fixable High/Critical gate as internal publish. It does not deploy them. |
 | `Refresh BSI images`            | Mondays 07:23 UTC, push to `main` touching BSI pins, or manual dispatch | Internal lane only: resolves latest Bitnami Secure Image tags from `sv4.art` on `docker-wtg`, updates `infra/images/bsi-*.pin.json`, syncs k8s consumers to `repo.ops` pull refs, opens a pin PR when the candidate moves, and deploys the pin to `tavi-dev` after it lands on `main`. |
 | `Cut weekly release`            | Fridays 13:00 UTC (GitHub may start it late) or manual     | Opens a version-bump PR from the latest default-branch tip when there is work to release. Patch by default; minor when `CHANGELOG.md` Unreleased contains a marked Features or Breaking section. Enables auto-merge after required checks.           |
 | `Tag release`                   | Push to `main` that lands a `Release x.y.z` commit         | Creates the annotated `v*` tag and GitHub Release notes from the changelog section. Then dispatches `Publish container images` on the tag (a `GITHUB_TOKEN` tag push does not trigger it), which publishes images and opens the release-pin PR.                                                                                                       |
@@ -63,10 +63,10 @@ login secrets.
 
 After each internal image is pushed, `build-and-publish-internal` scans the
 exact `sv4.art.e2open.com` digest with `aquasecurity/trivy-action@v0.36.0`
-(High/Critical vulns only, `.trivyignore.yaml`, table report retained 180
-days as `internal-<service>-trivy-report`). That scan uses `exit-code: "1"`,
-so a new High/Critical finding fails the matrix job and therefore
-`deploy-tavi-dev`. This is stricter than the public GHCR publish scan, which
+(fixable High/Critical findings, subject to `.trivyignore.yaml`, with a table
+report retained 180 days as `internal-<service>-trivy-report`). That scan uses
+`exit-code: "1"`, so an unexcepted fixable High/Critical finding fails the
+matrix job and blocks `deploy-tavi-dev`. This is stricter than the public GHCR publish scan, which
 keeps `exit-code: "0"` and leaves enforcement to `trivy-scan.yml`.
 
 The internal matrix is serialized because Tavi currently has one matching
@@ -239,8 +239,8 @@ Every published image receives BuildKit SBOM and provenance attestations.
 Public GHCR publication also generates a CycloneDX SBOM and a High/Critical
 Trivy report from the exact remote digest for each service, retaining them as
 workflow artifacts for 180 days alongside the published digest. Internal
-Artifactory publication retains the same digest artifact plus a fail-closed
-High/Critical Trivy table report (`internal-<service>-trivy-report`, 180 days)
+Artifactory publication retains the same digest artifact plus a Trivy table
+report of fixable High/Critical findings (`internal-<service>-trivy-report`, 180 days)
 from the exact `sv4.art` digest.
 
 For a `v*` tag, the workflow downloads the public GHCR digest records and the
@@ -291,26 +291,26 @@ suffixes when extending it.
 
 ### Enforced policy
 
-The scan fails on every High/Critical finding. That fail-closed gate applies
-to PR/`main` `trivy-scan.yml` jobs **and** to the private Artifactory lane
-(`build-and-publish-internal` and `refresh-internal`). Public GHCR publish
-and refresh scans still record High/Critical reports with `exit-code: "0"`;
-they do not block GHCR publication. The minimized, digest-pinned
-baseline reduced each image from 428 results to 27/28 results; the remaining
-unfixed upstream Debian and Prisma CLI findings have individually reviewed,
-time-boxed exceptions in [`.trivyignore.yaml`](../.trivyignore.yaml).
+The gate fails on High/Critical findings with a fixed package available
+unless covered by an approved exception. Findings without a fix do not block
+(`ignore-unfixed: true`). This applies to local and refreshed image gates in
+`trivy-scan.yml` and to the private Artifactory lane
+(`build-and-publish-internal` and `refresh-internal`). SARIF and informational
+GHCR publish/refresh scans still use `exit-code: "0"` and report both fixable
+and unfixed High/Critical findings, subject to existing ignore entries.
 
 First remediate findings through dependency updates, base-image digest updates,
-or image-content reduction before approving a release. Only unavoidable
-findings may be added to the exception registry after explicit approval from
-the security owner, with:
+or image-content reduction before approving a release. Exceptions in
+[`.trivyignore.yaml`](../.trivyignore.yaml) are only needed for fixable
+findings that cannot be promptly remediated. Add them only with explicit
+approval from the security owner and:
 
 1. A specific vulnerability `id`
 2. An owner and mitigation in `statement`
 3. An `expired_at` date
 
-Exceptions are time-boxed: review them before expiry and remove them as soon as
-the upstream fix is published. The three service scan jobs are required checks
+Exceptions are time-boxed: review them before expiry and remove them once the
+fix is applied. The three service scan jobs are required checks
 on `main`; do not add broad, unapproved, or permanent suppressions.
 
 ## Pull-request expectations
