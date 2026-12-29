@@ -15,6 +15,8 @@ Use optional markers under Unreleased to control the bump:
 - chore(bsi): refresh postgresql candidate
 - chore(deps-dev): bump ts-loader from 9.6.2 to 10.0.0
 - chore(deps-dev): bump the npm-development-tooling group with 6 updates
+- chore(deps): bump node from `b355f0c` to `46b1474` in /infra/docker
+- chore(deps): bump the npm-production-runtime group with 9 updates; align Fastify to 5.12.10 in the api and the Nest Fastify override
 
 ## 0.9.29 - 2026-12-18 - sha-b5874d3
 
