@@ -10,6 +10,11 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
+## 0.9.31 - 2027-01-01
+
+- chore(deps-dev): bump the npm-development-tooling group across 1 directory with 5 updates
+- chore(release): pin v0.9.30 image digests
+
 ## 0.9.30 - 2026-12-29 - sha-4bc8717
 
 - chore(bsi): refresh postgresql candidate
