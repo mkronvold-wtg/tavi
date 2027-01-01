@@ -10,7 +10,7 @@ Use optional markers under Unreleased to control the bump:
 
 ## Unreleased
 
-## 0.9.31 - 2027-01-01
+## 0.9.31 - 2027-01-01 - sha-0708ed0
 
 - chore(deps-dev): bump the npm-development-tooling group across 1 directory with 5 updates
 - chore(release): pin v0.9.30 image digests
